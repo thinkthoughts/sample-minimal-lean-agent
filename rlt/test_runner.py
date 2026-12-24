@@ -32,6 +32,49 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(rec["unlisted_theorems"]), len(MODULES)-1)
         self.assertFalse(rec["violations"])
 
+    def test_wrapped_axiom_record_f01(self):
+        name = "LeanAgentProofs.Transcript.leadingResultIds_append_of_noResultHead"
+        log = ("'before' depends on axioms: [propext]\n"
+               f"'{name}' depends on axioms: [propext,\n"
+               " Classical.choice,\n Quot.sound]\n"
+               "'after' does not depend on any axioms\n")
+        self.assertEqual(parse_axioms(log), {
+            "before": ["propext"],
+            name: ["Classical.choice", "Quot.sound", "propext"],
+            "after": [],
+        })
+
+    def test_wrapped_duplicate_refused(self):
+        row = "'t' depends on axioms: [propext,\n Quot.sound]\n"
+        with self.assertRaises(ValueError):
+            parse_axioms(row + row)
+
+    def test_wrapped_truncated_refused(self):
+        for log in ("'t' depends on axioms: [propext,\n Quot.sound",
+                    "'t' depends on axioms: [propext,\n"
+                    "'u' does not depend on any axioms\n",
+                    "'t' depends on axioms: [propext,\n"
+                    " 'u' does not depend on any axioms\n"):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                parse_axioms(log)
+
+    def test_wrapped_malformed_refused(self):
+        for log in ("'t' depends on axioms: [propext,\n ]",
+                    "'t' depends on axioms: [propext,\n Quot.sound] extra",
+                    "'t' depends on axioms: [propext,\n propext]",
+                    "'t' depends on axioms: [propext,\n Quot.sound]]"):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                parse_axioms(log)
+
+    def test_wrapped_unapproved_axiom_visible(self):
+        inv = parse_inventory(self.inventory_fixture())
+        name = sorted(inv)[0]
+        inv[name]["axioms"] = ["propext", "sorryAx"]
+        upstream = parse_axioms(f"'{name}' depends on axioms: [propext,\n sorryAx]")
+        self.assertEqual(upstream[name], ["propext", "sorryAx"])
+        rec = reconcile_axioms(f"#print axioms {name}", upstream, inv)
+        self.assertIn(name, rec["violations"])
+
     def test_unlisted_bad_axiom_detected(self):
         inv = parse_inventory(self.inventory_fixture())
         name, other = sorted(inv)[:2]
