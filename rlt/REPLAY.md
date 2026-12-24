@@ -1,6 +1,6 @@
 # RLT-PI-001A candidate runner
 
-**State:** developer implementation; the Python evidence checks were exercised with synthetic fixtures. The Lean inventory command and real build/test path have not yet been compiled or replayed. The developer environment had no Lean/Lake distribution, GitHub clone had a certificate verification error, and bubblewrap's loopback initialization was denied. No baseline result follows from these blockers.
+**State:** developer implementation; the Python evidence checks were exercised with synthetic fixtures. VPS operator output from the initial candidate reports A01–A03 and A05 PASS, A04 FAIL due to a wrapped axiom list lost by the runner parser, and A06/A07 PENDING. See [001A-R1.md](001A-R1.md); the corrected parser requires a fresh replay. The original evidence has not been independently received.
 
 ## Run on a provisioned Linux machine
 
