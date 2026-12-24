@@ -60,13 +60,37 @@ def parse_inventory(log):
 
 def parse_axioms(log):
     rows = {}
-    for line in log.splitlines():
-        match = re.search(r"'([^']+)' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])\s*$", line)
-        if match:
-            name = match[1]
-            if name in rows:
-                raise ValueError("duplicate upstream axiom row")
-            rows[name] = sorted(x.strip() for x in (match[3] or "").split(",") if x.strip())
+    lines = iter(log.splitlines())
+    header = re.compile(r"'([^'\r\n]+)' (does not depend on any axioms|depends on axioms:)(.*)$")
+    for line in lines:
+        match = header.search(line)
+        if not match:
+            continue
+        name, verb, tail = match.groups()
+        if name in rows:
+            raise ValueError("duplicate upstream axiom row")
+        if verb == "does not depend on any axioms":
+            if tail.strip():
+                raise ValueError(f"malformed axiom record: {name}")
+            rows[name] = []
+            continue
+
+        record = tail.strip()
+        if not record.startswith("["):
+            raise ValueError(f"malformed axiom list: {name}")
+        while "]" not in record:
+            continuation = next(lines, None)
+            if (continuation is None or not continuation.startswith((" ", "\t"))
+                    or header.search(continuation)):
+                raise ValueError(f"incomplete axiom record: {name}")
+            record += " " + continuation.strip()
+        if not re.fullmatch(r"\[[^\[\]]*\]", record):
+            raise ValueError(f"malformed axiom list: {name}")
+        body = record[1:-1].strip()
+        axes = [x.strip() for x in body.split(",")] if body else []
+        if any(not x or any(c.isspace() for c in x) for x in axes) or len(axes) != len(set(axes)):
+            raise ValueError(f"malformed axiom entries: {name}")
+        rows[name] = sorted(axes)
     if not rows:
         raise ValueError("no upstream axiom results")
     return rows
