@@ -1,0 +1,79 @@
+⚠ [25/60] Replayed LeanAgent.AgentSession
+warning: LeanAgent/AgentSession.lean:358:23: Variable name `s` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [29/60] Built LeanAgent.Transcript:c.o (730ms)
+✔ [30/60] Built LeanAgent.Http:c.o (572ms)
+✔ [31/60] Built LeanAgent.Core:c.o (1.5s)
+✔ [32/60] Built LeanAgent.Validate:c.o (237ms)
+✔ [33/60] Built LeanAgent.Bedrock:c.o (1.5s)
+✔ [34/60] Built LeanAgent.Loop:c.o (2.1s)
+✔ [35/60] Built LeanAgent.SystemPrompt:c.o (360ms)
+✔ [36/60] Built LeanAgent.CatalogData:c.o (66ms)
+✔ [37/60] Built LeanAgent.Settings:c.o (227ms)
+✔ [38/60] Built LeanAgent.Tools:c.o (2.0s)
+✔ [39/60] Built LeanAgent.Credentials:c.o (267ms)
+✔ [40/60] Built LeanAgent.Catalog:c.o (2.3s)
+✔ [41/60] Built LeanAgent.Providers.Common:c.o (746ms)
+✔ [42/60] Built LeanAgent.SearchTools:c.o (2.7s)
+✔ [43/60] Built LeanAgent.Providers.OpenAICompletions:c.o (1.4s)
+✔ [44/60] Built LeanAgent.Providers.OpenAIResponses:c.o (1.2s)
+✔ [45/60] Built LeanAgent.Providers.Anthropic:c.o (1.1s)
+✔ [46/60] Built LeanAgent.Providers:c.o (73ms)
+✔ [47/60] Built LeanAgent.Providers.Google:c.o (1.3s)
+✔ [48/60] Built LeanAgent.Compaction:c.o (1.1s)
+✔ [49/60] Built LeanAgent.Session:c.o (2.3s)
+✔ [50/60] Built LeanAgent.Extensions:c.o (1.2s)
+✔ [51/60] Built LeanAgent.Resources:c.o (1.7s)
+✔ [52/60] Built LeanAgent.Startup:c.o (518ms)
+✔ [53/60] Built LeanAgent.AgentSession:c.o (3.6s)
+✔ [55/60] Built LeanAgent.Rpc:c.o (2.8s)
+✔ [56/60] Built LeanAgent:c.o (80ms)
+✔ [57/60] Built LeanAgent.Tui:c.o (6.3s)
+✔ [58/60] Built Tests (9.3s)
+✔ [59/60] Built Tests:c.o (16s)
+✔ [60/60] Built leanAgentTests:exe (933ms)
+PASS loop basics
+PASS tool errors
+PASS truncated tool calls
+PASS error stops run
+PASS terminate and hooks
+PASS parallel ordering
+PASS steering and follow-ups
+PASS tool declarations
+PASS validation
+PASS Bedrock auth
+PASS Bedrock request
+PASS Bedrock response
+PASS read
+PASS bash
+PASS edit and write
+PASS grep, find, ls
+PASS credentials
+PASS pinned rg and fd
+PASS catalog overlay
+PASS terminal text
+PASS system prompt
+PASS Chat Completions
+PASS Responses
+PASS Anthropic Messages
+PASS Gemini
+PASS CLI over HTTP
+PASS sessions
+PASS compaction
+PASS skills, templates, settings, models
+PASS agent session
+PASS abort after compaction
+PASS compaction guards
+PASS a run and a compaction on two threads
+PASS user bash during a run
+PASS system prompt after compaction
+PASS extensions
+PASS RPC mode
+PASS tool result pairing
+PASS system section order
+PASS tail truncation
+PASS sessions of colliding directories
+41/41 test groups passed

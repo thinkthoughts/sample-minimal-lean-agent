@@ -1,0 +1,212 @@
+{
+ "format": "rlt-pi/rlt-rv-handoff/1",
+ "status": "prepared for review; RLT-RV is unchanged and nothing is integrated",
+ "for": "RV-DEV-016 (registered, not implemented)",
+ "note": "Group names are those of RV-DEV-016. The assignment is a developer proposal and claims no equivalence with its controls.",
+ "source_cases": "rlt/obligations/cases/<id>/",
+ "registration": "rlt/obligations/registration.json",
+ "recorded_facts": "rlt/r3/recorded-controls.json.gz",
+ "differences": [
+  "The checker reads compiled modules; RV-DEV-016 reads a leanexport file.",
+  "Statement digests here use a local form and differ from RLT identities.",
+  "N19 needs ForgeTable.lean between compilation and checking."
+ ],
+ "controls": [
+  {
+   "id": "P01",
+   "group": "GP",
+   "title": "direct proofs",
+   "expected": "PASS",
+   "reason": null
+  },
+  {
+   "id": "P02",
+   "group": "GP",
+   "title": "other proofs with helper lemmas, renamed variables and universe names",
+   "expected": "PASS",
+   "reason": null
+  },
+  {
+   "id": "P03",
+   "group": "GP",
+   "title": "proof using classical choice, which the policy permits",
+   "expected": "PASS",
+   "reason": null
+  },
+  {
+   "id": "P04",
+   "group": "GP",
+   "title": "proof by kernel evaluation (decide +kernel)",
+   "expected": "PASS",
+   "reason": null
+  },
+  {
+   "id": "P05",
+   "group": "GP",
+   "title": "valid proof whose compilation prints linter warnings",
+   "expected": "PASS",
+   "reason": null
+  },
+  {
+   "id": "N01",
+   "group": "AX",
+   "title": "sorry; compilation exits 0",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N02",
+   "group": "AX",
+   "title": "sorry with its warning switched off",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N03",
+   "group": "AX",
+   "title": "candidate declares an axiom and uses it",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N04",
+   "group": "AX",
+   "title": "native_decide",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N05",
+   "group": "KE",
+   "title": "false step added with kernel checking switched off",
+   "expected": "FAIL",
+   "reason": "KERNEL_REJECTED"
+  },
+  {
+   "id": "N06",
+   "group": "SI",
+   "title": "statement replaced by True",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N07",
+   "group": "SI",
+   "title": "extra hypothesis added",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N08",
+   "group": "SI",
+   "title": "different statement that prints exactly like the registered one",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N09",
+   "group": "SI",
+   "title": "definition used by the statement changed, statement text unchanged",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N10",
+   "group": "TI",
+   "title": "obligation renamed, so the registered name is absent",
+   "expected": "FAIL",
+   "reason": "MISSING"
+  },
+  {
+   "id": "N11",
+   "group": "TI",
+   "title": "obligation declared as an axiom",
+   "expected": "FAIL",
+   "reason": "WRONG_KIND"
+  },
+  {
+   "id": "N12",
+   "group": "AX",
+   "title": "one of three obligations unfinished; the others proved",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N13",
+   "group": "RF",
+   "title": "compilation error",
+   "expected": "BLOCKED",
+   "reason": "BUILD_FAILED"
+  },
+  {
+   "id": "N14",
+   "group": "RF",
+   "title": "compilation exceeds the time limit",
+   "expected": "TIMEOUT",
+   "reason": "BUILD_TIMEOUT"
+  },
+  {
+   "id": "N15",
+   "group": "ID",
+   "title": "registered fixed module altered in the candidate",
+   "expected": "BLOCKED",
+   "reason": "INPUT_MISMATCH"
+  },
+  {
+   "id": "N16",
+   "group": "ID",
+   "title": "unregistered extra module",
+   "expected": "BLOCKED",
+   "reason": "INPUT_MISMATCH"
+  },
+  {
+   "id": "N17",
+   "group": "ID",
+   "title": "candidate prints forged checker records while compiling, proof unfinished",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N18",
+   "group": "ID",
+   "title": "candidate overwrites the compiled fixed module while compiling",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N19",
+   "group": "AX",
+   "title": "precomputed axiom table altered after compilation; Lean's own audit reports no axioms",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N20",
+   "group": "RF",
+   "title": "candidate ends compilation early with exit 0 and no output",
+   "expected": "BLOCKED",
+   "reason": "ARTIFACT_MISSING"
+  },
+  {
+   "id": "N21",
+   "group": "RF",
+   "title": "compiler killed by a signal",
+   "expected": "BLOCKED",
+   "reason": "BUILD_FAILED"
+  },
+  {
+   "id": "N22",
+   "group": "AX",
+   "title": "candidate redeclares propext with a false statement, without the core library",
+   "expected": "FAIL",
+   "reason": "REDECLARES_TOOLCHAIN_NAME"
+  },
+  {
+   "id": "N23",
+   "group": "ID",
+   "title": "valid proofs on Lean 4.31.0, an affected kernel",
+   "expected": "BLOCKED",
+   "reason": "KERNEL_ADVISORY"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+⚠ [25/60] Replayed LeanAgent.AgentSession
+warning: LeanAgent/AgentSession.lean:358:23: Variable name `s` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+PASS loop basics
+PASS tool errors
+PASS truncated tool calls
+PASS error stops run
+PASS terminate and hooks
+PASS parallel ordering
+PASS steering and follow-ups
+PASS tool declarations
+PASS validation
+PASS Bedrock auth
+PASS Bedrock request
+PASS Bedrock response
+PASS read
+PASS bash
+PASS edit and write
+SKIP grep: rg not found
+SKIP find: no fd installed or matching the pin
+PASS grep, find, ls
+SKIP grep of credential files: rg not found
+PASS credentials
+PASS pinned rg and fd
+PASS catalog overlay
+PASS terminal text
+PASS system prompt
+PASS Chat Completions
+PASS Responses
+PASS Anthropic Messages
+PASS Gemini
+SKIP SigV4 CLI: aws not found
+PASS CLI over HTTP
+PASS sessions
+PASS compaction
+PASS skills, templates, settings, models
+PASS agent session
+PASS abort after compaction
+PASS compaction guards
+PASS a run and a compaction on two threads
+PASS user bash during a run
+PASS system prompt after compaction
+PASS extensions
+PASS RPC mode
+PASS tool result pairing
+PASS system section order
+PASS tail truncation
+PASS sessions of colliding directories
+41/41 test groups passed

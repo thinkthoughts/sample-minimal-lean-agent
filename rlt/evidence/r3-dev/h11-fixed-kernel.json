@@ -1,0 +1,66 @@
+{
+ "hypothesis": "H11",
+ "as_registered": "REFUTED: the unmodified baseline fails to build on Lean 4.32.2 and 4.37.1 (LeanAgent/Catalog.lean:380)",
+ "exploratory": {
+  "lean": "4.32.2",
+  "source_change": "LeanAgent/Catalog.lean line 380: ({ baseUrl, headers } : ProviderOverride)",
+  "proof_modules_built": [
+   "Private",
+   "Providers",
+   "ToolCalls",
+   "Bedrock"
+  ],
+  "proof_modules_not_built": [
+   "Compaction",
+   "Transcript",
+   "Session",
+   "Truncation",
+   "SystemSnapshot"
+  ],
+  "kernel_accepted": true,
+  "theorems_covered": 21,
+  "theorems_registered": 156,
+  "names": [
+   "LeanAgentProofs.Providers.headerStep_nodup",
+   "LeanAgentProofs.Providers.mem_foldl_headerStep",
+   "LeanAgentProofs.Providers.mergeHeaders_eq",
+   "LeanAgentProofs.arnRegion_isRegionName",
+   "LeanAgentProofs.bearerEndpoint_pinned",
+   "LeanAgentProofs.bearerEndpoint_regional",
+   "LeanAgentProofs.clampMaxTokens_fits",
+   "LeanAgentProofs.clampMaxTokens_le",
+   "LeanAgentProofs.clampMaxTokens_pos",
+   "LeanAgentProofs.isRegionName_chars",
+   "LeanAgentProofs.mergeHeaders_last_wins",
+   "LeanAgentProofs.mergeHeaders_nodup",
+   "LeanAgentProofs.mergeHeaders_sound",
+   "LeanAgentProofs.normalizeToolCallId_chars",
+   "LeanAgentProofs.normalizeToolCallId_length",
+   "LeanAgentProofs.normalizeToolCallId_of_valid",
+   "LeanAgentProofs.parseToolArguments_error_iff",
+   "LeanAgentProofs.parseToolArguments_obj",
+   "LeanAgentProofs.parseToolArguments_rejected",
+   "LeanAgentProofs.shouldTerminateToolBatch_iff",
+   "LeanAgentProofs.validateToolArguments_argumentsError"
+  ],
+  "same_statement_identity_as_4.31.0": [
+   "LeanAgentProofs.Providers.headerStep_nodup",
+   "LeanAgentProofs.Providers.mem_foldl_headerStep",
+   "LeanAgentProofs.Providers.mergeHeaders_eq",
+   "LeanAgentProofs.arnRegion_isRegionName",
+   "LeanAgentProofs.bearerEndpoint_pinned",
+   "LeanAgentProofs.bearerEndpoint_regional",
+   "LeanAgentProofs.isRegionName_chars",
+   "LeanAgentProofs.mergeHeaders_last_wins",
+   "LeanAgentProofs.mergeHeaders_nodup",
+   "LeanAgentProofs.mergeHeaders_sound",
+   "LeanAgentProofs.normalizeToolCallId_chars",
+   "LeanAgentProofs.normalizeToolCallId_length",
+   "LeanAgentProofs.normalizeToolCallId_of_valid",
+   "LeanAgentProofs.parseToolArguments_error_iff",
+   "LeanAgentProofs.parseToolArguments_obj",
+   "LeanAgentProofs.shouldTerminateToolBatch_iff"
+  ],
+  "axioms_permitted": true
+ }
+}
