@@ -25,6 +25,7 @@ def main():
             root=Path(tmp)
             (root/"runner.py").write_text(source.replace(old,new,1))
             for f in ("test_runner.py","test_r2.py"): shutil.copyfile(base/f,root/f)
+            shutil.copytree(base/"obligations",root/"obligations",ignore=shutil.ignore_patterns("cases","__pycache__"))
             proc=subprocess.run([sys.executable,"-m","unittest","-q"],cwd=root,
                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
             # A broken mutant is not counted as a guard rejection.
