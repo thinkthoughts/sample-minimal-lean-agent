@@ -1,0 +1,27 @@
+{
+  "accepted": false,
+  "baseline": "642ebb3282f7edf9b2e52e40a557e1824af61006",
+  "disclaimer": "A06 manual correspondence review and A07 separate reviewer acceptance are outstanding. Manifest integrity alone is not verification.",
+  "gates": {
+    "A01": "PASS",
+    "A02": "PASS",
+    "A03": "PASS",
+    "A04": "PASS",
+    "A05": "PASS",
+    "A06": "PENDING",
+    "A07": "PENDING"
+  },
+  "kernel_advisory": "Lean 4.31.0 is affected by CVE-2026-72844 and CVE-2026-72711, fixed in 4.32.2. A03 and A04 report what this kernel accepted.",
+  "notes": {
+    "A01": "registered source, toolchain and isolation preflight",
+    "A02": "default executable build",
+    "A03": "proof build and same-kernel direct artifact checks",
+    "A04": "exact inventory, statements and structural audit; source scan as reviewed",
+    "A05": "registered 41 groups; any skip blocks acceptance",
+    "A06": "manual correspondence and scope review",
+    "A07": "separate reviewer and reconciliation required"
+  },
+  "reviewer_label": "developer-clean-clone",
+  "schema": "rlt-pi-001a-r3",
+  "utc": "2026-12-25T06:01:44.540679+00:00"
+}

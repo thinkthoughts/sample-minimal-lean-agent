@@ -1,5 +1,7 @@
 # RLT-PI-001A candidate runner
 
+> **Current candidate: R3.** See the [report](001A-R3-DEVELOPER.md) and [replay commands](001A-R3-ACCEPTANCE.md). The text below describes R1.
+
 **State:** developer implementation; the Python evidence checks were exercised with synthetic fixtures. VPS operator output from the initial candidate reports A01–A03 and A05 PASS, A04 FAIL due to a wrapped axiom list lost by the runner parser, and A06/A07 PENDING. See [001A-R1.md](001A-R1.md); the corrected parser requires a fresh replay. The original evidence has not been independently received.
 
 ## Run on a provisioned Linux machine

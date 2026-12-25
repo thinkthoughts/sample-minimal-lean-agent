@@ -1,0 +1,30 @@
+{"id": "MO01", "change": "ignore the axiom policy", "caught": true, "tests": ["test_each_rule_alone", "test_every_recorded_control", "test_one_open_obligation_decides"], "summary": "FAILED (failures=7, errors=1)"}
+{"id": "MO02", "change": "ignore statement identity", "caught": true, "tests": ["test_each_rule_alone", "test_every_recorded_control"], "summary": "FAILED (failures=7)"}
+{"id": "MO03", "change": "ignore kernel rejection", "caught": true, "tests": ["test_each_rule_alone", "test_every_recorded_control"], "summary": "FAILED (failures=4)"}
+{"id": "MO04", "change": "ignore a missing obligation", "caught": true, "tests": ["test_each_rule_alone", "test_every_recorded_control"], "summary": "FAILED (failures=2)"}
+{"id": "MO05", "change": "ignore the kind of declaration", "caught": true, "tests": ["test_each_rule_alone", "test_every_recorded_control"], "summary": "FAILED (failures=2)"}
+{"id": "MO06", "change": "accept a failed build", "caught": true, "tests": ["test_every_recorded_control", "test_process_results"], "summary": "FAILED (failures=4)"}
+{"id": "MO07", "change": "accept a missing terminator", "caught": true, "tests": ["test_each_rule_alone"], "summary": "FAILED (failures=1)"}
+{"id": "MO08", "change": "any PASS makes the whole PASS", "caught": true, "tests": ["test_combine", "test_each_rule_alone", "test_every_recorded_control", "test_one_open_obligation_decides"], "summary": "FAILED (failures=18, errors=1)"}
+{"id": "MO09", "change": "ignore the kernel advisory", "caught": true, "tests": ["test_every_recorded_control"], "summary": "FAILED (failures=1)"}
+{"id": "MO10", "change": "skip candidate binding in verify", "caught": true, "tests": ["test_bound_to_candidate_registration_and_checker"], "summary": "FAILED (failures=1)"}
+{"id": "MO11", "change": "trust the stored verdict in verify", "caught": true, "tests": ["test_edited_and_resealed"], "summary": "FAILED (failures=1)"}
+{"id": "MO12", "change": "ignore the external manifest digest", "caught": true, "tests": ["test_genuine"], "summary": "FAILED (failures=1)"}
+{"id": "MR01", "change": "accept a failed isolation check", "caught": true, "tests": ["test_T14_isolation"], "summary": "FAILED (failures=1)"}
+{"id": "MR02", "change": "accept a different commit", "caught": true, "tests": ["test_T15_other_commit"], "summary": "FAILED (failures=1)"}
+{"id": "MR03", "change": "accept a failed build in A02", "caught": true, "tests": ["test_T13_failed_builds"], "summary": "FAILED (failures=2)"}
+{"id": "MR04", "change": "ignore a checker result in A03", "caught": true, "tests": ["test_T06_rejection_outlives_a_later_timeout", "test_T08_silent_checker"], "summary": "FAILED (failures=2)"}
+{"id": "MR05", "change": "ignore missing checker coverage", "caught": true, "tests": ["test_T08_silent_checker", "test_T09_checker_misses_one_module"], "summary": "FAILED (failures=2)"}
+{"id": "MR06", "change": "ignore audit command failures", "caught": true, "tests": ["test_audit_commands_decide"], "summary": "FAILED (failures=9)"}
+{"id": "MR07", "change": "accept any source-scan hits", "caught": true, "tests": ["test_T12_source_scan_is_exact"], "summary": "FAILED (failures=3)"}
+{"id": "MR08", "change": "keep PASS after a source change", "caught": true, "tests": ["test_T02_source_changed_withdraws_all"], "summary": "FAILED (failures=1)"}
+{"id": "MR09", "change": "ignore the runner identity in verify", "caught": true, "tests": ["test_T10_other_runner_version"], "summary": "FAILED (failures=1)"}
+{"id": "MR10", "change": "ignore the A01 prerequisite in verify", "caught": true, "tests": ["test_T03_failed_intake_refuses_later_pass"], "summary": "FAILED (failures=1)"}
+{"id": "M01-ignore-skips", "change": "M01-ignore-skips", "caught": true, "tests": ["test_skip_blocks"], "summary": "FAILED (failures=1)"}
+{"id": "M02-ignore-command-status", "change": "M02-ignore-command-status", "caught": true, "tests": ["test_T11_consistent_evidence_of_a_failed_run", "test_pass_requires_exact_groups"], "summary": "FAILED (failures=2)"}
+{"id": "M03-ignore-aws-version", "change": "M03-ignore-aws-version", "caught": true, "tests": ["test_fixtures"], "summary": "FAILED (failures=1)"}
+{"id": "M04-ignore-fixture-completeness", "change": "M04-ignore-fixture-completeness", "caught": true, "tests": ["test_fixtures"], "summary": "FAILED (failures=1)"}
+{"id": "M05-ignore-external-digest", "change": "M05-ignore-external-digest", "caught": true, "tests": ["test_schema_resealed_false_pass"], "summary": "FAILED (failures=1)"}
+{"id": "M06-ignore-toolchain-digest", "change": "M06-ignore-toolchain-digest", "caught": true, "tests": ["test_toolchain_reference"], "summary": "FAILED (failures=1)"}
+{"id": "M07-ignore-source-mode", "change": "M07-ignore-source-mode", "caught": true, "tests": ["test_source_blob_and_mode"], "summary": "FAILED (failures=1)"}
+{"id": "M08-ignore-type-completeness", "change": "M08-ignore-type-completeness", "caught": true, "tests": ["test_complete_inventory_and_mutations"], "summary": "FAILED (failures=1)"}

@@ -1,0 +1,8 @@
+A01 PASS: registered source, toolchain and isolation preflight
+A02 PASS: default executable build
+A03 PASS: proof build and same-kernel direct artifact checks
+A04 PASS: exact inventory, statements and structural audit; source scan as reviewed
+A05 PASS: registered 41 groups; any skip blocks acceptance
+A06 PENDING: manual correspondence and scope review
+A07 PENDING: separate reviewer and reconciliation required
+Manifest SHA-256: 5f18b5159a68504bafaef260b38cefb17cbf3b2ebe60940d8ffbd44e93bd08a2

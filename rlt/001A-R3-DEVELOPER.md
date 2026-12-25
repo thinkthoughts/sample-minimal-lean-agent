@@ -1,0 +1,100 @@
+# RLT-PI-001A R3: developer report
+
+2026-12-24. **Developer candidate. Independent acceptance is outstanding.**
+
+| | Pin |
+|---|---|
+| Registration, before any code | `3db7621ba53fbd668e205461003204324f938c6f` |
+| **Runner candidate** | `6c1a14ddad98a97c69afe979712dcb46c8d838bc` |
+| **Upstream candidate** | `41627d5989143896a81ac353cbc054266ed9aa80`, branch `rlt-pi-001a-r3-upstream` |
+| Baseline, unchanged | `642ebb3282f7edf9b2e52e40a557e1824af61006` |
+
+## Result
+
+**The runner now accepts the genuine baseline and refuses every registered false one.** A01 to A05 are PASS with consistent evidence. A06 and A07 stay PENDING.
+
+| Check | Result |
+|---|---|
+| Proof, evidence and registration controls | 43 of 43 as registered, after one correction |
+| Runner controls T01 to T15 | 15 of 15 |
+| Registered mutants | 22 of 22 caught, and all 8 from R2 |
+| Unit tests | 52 pass; the 25 from R1 and R2 are unchanged |
+| Upstream controls U01 to U04 | 4 of 4 |
+| Baseline control B01 | 156 of 156 statements match their registered identities |
+| Clean clone from GitHub, Python 3.10, same host | 12 of 12 steps; [evidence](evidence/r3-dev/clean-clone/summary.json) |
+| Baseline control B02 | **deviates**, see H11 |
+
+## What was wrong in R2
+
+**Observed before registration.** R2 could not accept the genuine baseline.
+
+| ID | Defect | Correction |
+|---|---|---|
+| D1 | The runner refused its own evidence (tuple against list) | same type on both sides |
+| D2 | Nine uses of the method `admit` kept A04 at PENDING | the nine reviewed lines are pinned; any other set stays PENDING |
+
+**Hypotheses, each tested on unmodified R2:**
+
+| ID | On R2 | In R3 |
+|---|---|---|
+| H1 | confirmed: A01 FAIL beside PASS gates, and `verify` accepted it | later gates are withdrawn; `verify` refuses |
+| H2 | confirmed: a late exception left its own gate PENDING | charged to the stage where it happened |
+| H3 | confirmed: timeouts shown as FAIL, a rejection hidden by a later timeout | each kept; a rejection outlives a timeout |
+| H4 | confirmed: a killed process read as FAIL | BLOCKED |
+| H5 | confirmed: a silent `leanchecker` counted as a full check | all 38 modules have to be named |
+| H6 | confirmed: evidence of another runner version accepted | refused |
+| H7 | confirmed: `verify` printed PASS for a failed run | prints each gate and `CONSISTENT`; `--require-gates` for scripts |
+| H8 | confirmed on Lean 4.37.1 (N19): with the table altered, Lean's audit reports no axioms for a proof by `sorry` | second audit reads the proof terms |
+| H9 | confirmed (N08): two different statements print identically | statements compared by structure and definitions |
+| H10 | confirmed: R2's tests never drive `replay()` | whole-path tests with recorded output |
+| **H11** | **refuted as registered:** the unmodified baseline fails to build on Lean 4.32.2 and 4.37.1 | see below |
+
+H8 and H9 concern reuse on new proofs. The source pin protects the frozen baseline from both.
+
+## The kernel advisory needs a decision
+
+Lean 4.31.0, which upstream pins, is affected by two published soundness defects. **This is no evidence against any LeanAgent theorem.** It limits what the 4.31.0 kernel's acceptance shows.
+
+With one changed line in `Catalog.lean`, four of nine proof files build on Lean 4.32.2. Its kernel accepts 21 of the 156 theorems, 16 with the same statement identity. The other 135 need their proofs ported and remain unchecked by a fixed kernel.
+
+The runner records the advisory beside A03 and A04. The obligation checker gives no PASS on an affected version.
+
+## Obligation checker
+
+`rlt/obligations/` checks a proof from any source against a registered statement. Proof generation stays outside.
+
+| Separate question | Answered by |
+|---|---|
+| Is it the registered statement? | structural identity, with every non-toolchain definition it mentions |
+| Does the kernel accept it? | all candidate declarations are sent to the kernel again |
+| What does it assume? | axioms found in the proof terms, compared with the registered list |
+| Do the records support the verdict? | `verify` recomputes it from the raw records |
+| Did the run really give this? | `replay` runs it again and compares |
+
+Candidate code runs only while compiling, in its own sandbox. The program that reads the result treats modules as data.
+
+## Deviations
+
+1. **First control run: 40 of 43.** N13, N14 and N21 gave `ARTIFACT_MISSING` where a failed build was registered. All were refused. The decision order was corrected; the first results are kept in `evidence/r3-dev/controls-run1-deviations.jsonl`.
+2. **B02 and H11** deviate as described.
+3. **A first mutant run was discarded:** one test was itself broken. The harness now requires a green suite first.
+4. `mutate_r2.py` copies one more folder, so that it still runs here.
+
+## Limits
+
+- One developer session wrote the registration, code, controls and tests.
+- The nine source lines of D2 and the 156 statement identities were reviewed and generated by the developer. Both need an independent look.
+- `verify` accepts a complete, self-consistent forgery (E07). `replay` detects it (E08).
+- Checker and build share Lean's kernel and file reader. A second kernel is 001C.
+- Statement identity can refuse a harmless change in helper names that Lean generates. It then refuses, and never passes, wrongly.
+- Weak statements, the compiled program, termination and the written claim are outside.
+
+## Open
+
+| Item | Needs |
+|---|---|
+| R3-05 | replay on another machine, [commands](001A-R3-ACCEPTANCE.md) |
+| R3-06 | reviewer challenge with unseen controls |
+| R3-07 | R2-08, A06, A07, private isolation review |
+| U-01 to U-09 | 001B or upstream discussion |
+| RLT-RV | [handoff file](r3/rlt-rv-handoff.json) prepared; nothing integrated |
