@@ -10,6 +10,13 @@ open Lean hiding Message
 private def check (condition : Bool) (label : String) : IO Unit :=
   unless condition do throw <| IO.userError label
 
+/-- Test sections left out because a prerequisite is missing. -/
+private initialize skippedSections : IO.Ref Nat ← IO.mkRef 0
+
+private def skip (what : String) : IO Unit := do
+  skippedSections.modify (· + 1)
+  IO.println s!"SKIP {what}"
+
 private def includes (s part : String) : Bool := (s.splitOn part).length > 1
 
 private def parse! (s : String) : Json := (Json.parse s).toOption.get!
@@ -391,12 +398,12 @@ private def testSearchTools : IO Unit := IO.FS.withTempDir fun dir => do
     check (text! (← runTool (grepTool cwd) (parse! "{\"pattern\":\"hello\",\"context\":1,\"limit\":1}")) ==
       "sub/a.txt:1: hello\nsub/a.txt-2- world\n\n[1 matches limit reached. Use limit=2 for more, or refine pattern]") "grep limit and context"
     check (text! (← runTool (grepTool cwd) (parse! "{\"pattern\":\"zzz\"}")) == "No matches found") "grep no matches"
-  else IO.println "SKIP grep: rg not found"
+  else skip "grep: rg not found"
   -- Only a system fd or a copy matching the pin; the tests never download.
   if (← ensureTool fdTool (offline := true)) matches .ok _ then
     check (text! (← runTool (findTool cwd) (parse! "{\"pattern\":\"sub/*.txt\"}")) == "sub/a.txt") "find path pattern"
     check (text! (← runTool (findTool cwd) (parse! "{\"pattern\":\"*.md\"}")) == "No files found matching pattern") "find none"
-  else IO.println "SKIP find: no fd installed or matching the pin"
+  else skip "find: no fd installed or matching the pin"
 
 /-! ## Credentials and pinned downloads (see SECURITY.md) -/
 
@@ -460,7 +467,7 @@ private def testCredentials : IO Unit := IO.FS.withTempDir fun tmp => do
     check (wide == "seen.txt:1: a fixture too") s!"grep leaves credential lines out: {wide}"
     let unprotected := text! (← runTool (grepTool dir.toString (offline := true)) (obj [("pattern", toJson "fixture"), ("path", toJson "credentials")]))
     check (includes unprotected "aws_secret_access_key") s!"grep without the list: {unprotected}"
-  else IO.println "SKIP grep of credential files: rg not found"
+  else skip "grep of credential files: rg not found"
   -- The built-in read tool protects the real files; the refusal comes before any read.
   let home := (← IO.getEnv "HOME").getD ""
   let paths ← credentialPaths
@@ -637,7 +644,7 @@ private def testPinnedTools : IO Unit := IO.FS.withTempDir fun dir => do
     let hex64 (h : String) : Bool := h.length == 64 && h.all (fun c => c.isDigit || ('a' ≤ c && c ≤ 'f'))
     check (t.assets.all (fun a => includes a.file t.tag && a.file.endsWith ".tar.gz" && hex64 a.archiveSha256 &&
       hex64 a.binarySha256)) s!"{t.name} pins"
-  let some platform ← releasePlatform | IO.println "SKIP pinned tools: unknown platform"; return
+  let some platform ← releasePlatform | skip "pinned tools: unknown platform"; return
   -- A fake release archive holding `fake-1.0/faketool`.
   IO.FS.createDirAll (dir / "src" / "fake-1.0")
   IO.FS.writeFile (dir / "src" / "fake-1.0" / "faketool") "#!/bin/sh\necho fake\n"
@@ -910,7 +917,7 @@ private def testCli : IO Unit := IO.FS.withTempDir fun dir => do
         path == "/model/us.anthropic.claude-opus-4-5-20251101-v1%3A0/converse" &&
         auth.startsWith "AWS4-HMAC-SHA256 Credential=AKIAFIXTUREKEY/" && includes auth "/us-east-1/bedrock/aws4_request")
         s!"SigV4 requests: {reqs.map (·.2.1)}"
-  else IO.println "SKIP SigV4 CLI: aws not found"
+  else skip "SigV4 CLI: aws not found"
   -- A provider error is reported on stderr with exit code 1.
   withServer #[obj [("output", obj [("message", obj [("role", toJson "assistant"), ("content", toJson #[obj [("text", toJson "x")]])])]),
       ("stopReason", toJson "guardrail_intervened")]] fun url _ => do
@@ -1552,7 +1559,7 @@ for line in sys.stdin:
 
 private def testExtensions : IO Unit := IO.FS.withTempDir fun dir => do
   let python ← try pure ((← IO.Process.output { cmd := "python3", args := #["--version"] }).exitCode == 0) catch _ => pure false
-  unless python do IO.println "SKIP extensions: python3 not found"; return
+  unless python do skip "extensions: python3 not found"; return
   let ext := (dir / "sample-ext").toString
   IO.FS.writeFile ext sampleExtension
   discard <| IO.Process.output { cmd := "chmod", args := #["+x", ext] }
@@ -1768,4 +1775,8 @@ def main : IO UInt32 := do
       failed := failed + 1
       IO.eprintln s!"FAIL {name}: {e}"
   IO.println s!"{tests.length - failed}/{tests.length} test groups passed"
-  return if failed == 0 then 0 else 1
+  let skipped ← skippedSections.get
+  if skipped > 0 then IO.println s!"{skipped} test sections skipped; see the SKIP lines above"
+  -- `LEAN_AGENT_TESTS_REQUIRE_ALL=1` makes a skipped section fail the run, for CI and release checks.
+  let requireAll := (← IO.getEnv "LEAN_AGENT_TESTS_REQUIRE_ALL") == some "1"
+  return if failed == 0 && !(requireAll && skipped > 0) then 0 else 1
