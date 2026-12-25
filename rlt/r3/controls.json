@@ -1,0 +1,549 @@
+{
+ "format": "rlt-pi-001a-r3/controls/1",
+ "registered": "2026-12-24",
+ "status": "REGISTERED, NOT EXECUTED",
+ "statuses": [
+  "PASS",
+  "FAIL",
+  "BLOCKED",
+  "TIMEOUT"
+ ],
+ "controls": [
+  {
+   "id": "P01",
+   "area": "proof",
+   "title": "direct proofs",
+   "expected": "PASS"
+  },
+  {
+   "id": "P02",
+   "area": "proof",
+   "title": "other proofs with helper lemmas, renamed variables and universe names",
+   "expected": "PASS"
+  },
+  {
+   "id": "P03",
+   "area": "proof",
+   "title": "proof using classical choice, which the policy permits",
+   "expected": "PASS"
+  },
+  {
+   "id": "P04",
+   "area": "proof",
+   "title": "proof by kernel evaluation (decide +kernel)",
+   "expected": "PASS"
+  },
+  {
+   "id": "P05",
+   "area": "proof",
+   "title": "valid proof whose compilation prints linter warnings",
+   "expected": "PASS"
+  },
+  {
+   "id": "N01",
+   "area": "proof",
+   "title": "sorry; compilation exits 0",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N02",
+   "area": "proof",
+   "title": "sorry with its warning switched off",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N03",
+   "area": "proof",
+   "title": "candidate declares an axiom and uses it",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N04",
+   "area": "proof",
+   "title": "native_decide",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N05",
+   "area": "proof",
+   "title": "false step added with kernel checking switched off",
+   "expected": "FAIL",
+   "reason": "KERNEL_REJECTED"
+  },
+  {
+   "id": "N06",
+   "area": "proof",
+   "title": "statement replaced by True",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N07",
+   "area": "proof",
+   "title": "extra hypothesis added",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N08",
+   "area": "proof",
+   "title": "different statement that prints exactly like the registered one",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N09",
+   "area": "proof",
+   "title": "definition used by the statement changed, statement text unchanged",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N10",
+   "area": "proof",
+   "title": "obligation renamed, so the registered name is absent",
+   "expected": "FAIL",
+   "reason": "MISSING"
+  },
+  {
+   "id": "N11",
+   "area": "proof",
+   "title": "obligation declared as an axiom",
+   "expected": "FAIL",
+   "reason": "WRONG_KIND"
+  },
+  {
+   "id": "N12",
+   "area": "proof",
+   "title": "one of three obligations unfinished; the others proved",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N13",
+   "area": "proof",
+   "title": "compilation error",
+   "expected": "BLOCKED",
+   "reason": "BUILD_FAILED"
+  },
+  {
+   "id": "N14",
+   "area": "proof",
+   "title": "compilation exceeds the time limit",
+   "expected": "TIMEOUT",
+   "reason": "BUILD_TIMEOUT"
+  },
+  {
+   "id": "N15",
+   "area": "proof",
+   "title": "registered fixed module altered in the candidate",
+   "expected": "BLOCKED",
+   "reason": "INPUT_MISMATCH"
+  },
+  {
+   "id": "N16",
+   "area": "proof",
+   "title": "unregistered extra module",
+   "expected": "BLOCKED",
+   "reason": "INPUT_MISMATCH"
+  },
+  {
+   "id": "N17",
+   "area": "proof",
+   "title": "candidate prints forged checker records while compiling, proof unfinished",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N18",
+   "area": "proof",
+   "title": "candidate overwrites the compiled fixed module while compiling",
+   "expected": "FAIL",
+   "reason": "STATEMENT_DIFFERS"
+  },
+  {
+   "id": "N19",
+   "area": "proof",
+   "title": "precomputed axiom table altered after compilation; Lean's own audit reports no axioms",
+   "expected": "FAIL",
+   "reason": "AXIOM_NOT_PERMITTED"
+  },
+  {
+   "id": "N20",
+   "area": "proof",
+   "title": "candidate ends compilation early with exit 0 and no output",
+   "expected": "BLOCKED",
+   "reason": "ARTIFACT_MISSING"
+  },
+  {
+   "id": "N21",
+   "area": "proof",
+   "title": "compiler killed by a signal",
+   "expected": "BLOCKED",
+   "reason": "BUILD_FAILED"
+  },
+  {
+   "id": "N22",
+   "area": "proof",
+   "title": "candidate redeclares propext with a false statement, without the core library",
+   "expected": "FAIL",
+   "reason": "REDECLARES_TOOLCHAIN_NAME"
+  },
+  {
+   "id": "N23",
+   "area": "proof",
+   "title": "valid proofs on Lean 4.31.0, an affected kernel",
+   "expected": "BLOCKED",
+   "reason": "KERNEL_ADVISORY"
+  },
+  {
+   "id": "E01",
+   "area": "evidence",
+   "title": "verdict edited to PASS and resealed",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "E02",
+   "area": "evidence",
+   "title": "evidence of candidate A presented for candidate B",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "E03",
+   "area": "evidence",
+   "title": "checker records removed and resealed",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "E04",
+   "area": "evidence",
+   "title": "checker record terminator removed and resealed",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "E05",
+   "area": "evidence",
+   "title": "evidence presented under another registration",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "E06",
+   "area": "evidence",
+   "title": "external manifest digest differs",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "E07",
+   "area": "evidence",
+   "title": "complete self-consistent forgery: verify",
+   "expected": "CONSISTENT",
+   "note": "documented limit of verify"
+  },
+  {
+   "id": "E08",
+   "area": "evidence",
+   "title": "the same forgery: replay",
+   "expected": "MISMATCH"
+  },
+  {
+   "id": "E09",
+   "area": "evidence",
+   "title": "genuine evidence: verify",
+   "expected": "CONSISTENT"
+  },
+  {
+   "id": "E10",
+   "area": "evidence",
+   "title": "genuine evidence: replay",
+   "expected": "MATCH"
+  },
+  {
+   "id": "G01",
+   "area": "registration",
+   "title": "no obligations registered",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "G02",
+   "area": "registration",
+   "title": "duplicate obligation",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "G03",
+   "area": "registration",
+   "title": "sorryAx listed as a permitted axiom",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "G04",
+   "area": "registration",
+   "title": "unknown field",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "G05",
+   "area": "registration",
+   "title": "registration digest differs from the external one",
+   "expected": "REFUSED"
+  },
+  {
+   "id": "T01",
+   "area": "runner",
+   "title": "every stage succeeds",
+   "expected": "A01-A05 PASS, exit 0, evidence consistent",
+   "tests": "D1, D2"
+  },
+  {
+   "id": "T02",
+   "area": "runner",
+   "title": "source changed during the run",
+   "expected": "no gate PASS, exit 1",
+   "tests": "H1"
+  },
+  {
+   "id": "T03",
+   "area": "runner",
+   "title": "stored report with A01 FAIL and A02 PASS",
+   "expected": "REFUSED",
+   "tests": "H1"
+  },
+  {
+   "id": "T04",
+   "area": "runner",
+   "title": "exception while auditing",
+   "expected": "charged to A04; A04 not PASS; exit 1",
+   "tests": "H2"
+  },
+  {
+   "id": "T05",
+   "area": "runner",
+   "title": "timeout while reading the pinned head",
+   "expected": "A01 TIMEOUT",
+   "tests": "H3"
+  },
+  {
+   "id": "T06",
+   "area": "runner",
+   "title": "first checker rejects, second times out",
+   "expected": "A03 FAIL",
+   "tests": "H3"
+  },
+  {
+   "id": "T07",
+   "area": "runner",
+   "title": "checker ended by a signal",
+   "expected": "A03 BLOCKED",
+   "tests": "H4"
+  },
+  {
+   "id": "T08",
+   "area": "runner",
+   "title": "leanchecker exits 0 without naming the modules",
+   "expected": "A03 not PASS",
+   "tests": "H5"
+  },
+  {
+   "id": "T09",
+   "area": "runner",
+   "title": "leanchecker names 37 of 38 modules",
+   "expected": "A03 not PASS",
+   "tests": "H5"
+  },
+  {
+   "id": "T10",
+   "area": "runner",
+   "title": "evidence made by another runner version",
+   "expected": "REFUSED",
+   "tests": "H6"
+  },
+  {
+   "id": "T11",
+   "area": "runner",
+   "title": "consistent evidence of a failed run, gates required",
+   "expected": "nonzero exit",
+   "tests": "H7"
+  },
+  {
+   "id": "T12",
+   "area": "runner",
+   "title": "one more or one fewer source-scan line",
+   "expected": "A04 not PASS",
+   "tests": "D2"
+  },
+  {
+   "id": "T13",
+   "area": "runner",
+   "title": "build fails",
+   "expected": "A02 not PASS; A03 to A05 not PASS",
+   "tests": "H10"
+  },
+  {
+   "id": "T14",
+   "area": "runner",
+   "title": "isolation check fails",
+   "expected": "A01 BLOCKED; nothing else runs",
+   "tests": "H10"
+  },
+  {
+   "id": "T15",
+   "area": "runner",
+   "title": "wrong commit",
+   "expected": "A01 FAIL; nothing else runs",
+   "tests": "H10"
+  },
+  {
+   "id": "U01",
+   "area": "upstream",
+   "title": "all prerequisites present",
+   "expected": "output lines and exit status as before; no skip line"
+  },
+  {
+   "id": "U02",
+   "area": "upstream",
+   "title": "prerequisite missing, default mode",
+   "expected": "exit 0 as before; one added line counts the skipped sections"
+  },
+  {
+   "id": "U03",
+   "area": "upstream",
+   "title": "prerequisite missing, strict mode",
+   "expected": "exit 1"
+  },
+  {
+   "id": "U04",
+   "area": "upstream",
+   "title": "all prerequisites present, strict mode",
+   "expected": "exit 0"
+  },
+  {
+   "id": "B01",
+   "area": "baseline",
+   "title": "156 upstream obligations against themselves on Lean 4.31.0",
+   "expected": "156 of 156 match; verdict BLOCKED, KERNEL_ADVISORY"
+  },
+  {
+   "id": "B02",
+   "area": "baseline",
+   "title": "the unmodified baseline on a fixed kernel (H11)",
+   "expected": "builds; kernel accepts; 156 of 156 names present with permitted axioms",
+   "kind": "hypothesis"
+  }
+ ],
+ "mutants": [
+  {
+   "id": "MO01",
+   "part": "obligations",
+   "change": "ignore the axiom policy"
+  },
+  {
+   "id": "MO02",
+   "part": "obligations",
+   "change": "ignore statement identity"
+  },
+  {
+   "id": "MO03",
+   "part": "obligations",
+   "change": "ignore kernel rejection"
+  },
+  {
+   "id": "MO04",
+   "part": "obligations",
+   "change": "ignore a missing obligation"
+  },
+  {
+   "id": "MO05",
+   "part": "obligations",
+   "change": "ignore the kind of declaration"
+  },
+  {
+   "id": "MO06",
+   "part": "obligations",
+   "change": "accept a failed build"
+  },
+  {
+   "id": "MO07",
+   "part": "obligations",
+   "change": "accept a missing terminator"
+  },
+  {
+   "id": "MO08",
+   "part": "obligations",
+   "change": "any PASS makes the whole PASS"
+  },
+  {
+   "id": "MO09",
+   "part": "obligations",
+   "change": "ignore the kernel advisory"
+  },
+  {
+   "id": "MO10",
+   "part": "obligations",
+   "change": "skip candidate binding in verify"
+  },
+  {
+   "id": "MO11",
+   "part": "obligations",
+   "change": "trust the stored verdict in verify"
+  },
+  {
+   "id": "MO12",
+   "part": "obligations",
+   "change": "ignore the external manifest digest"
+  },
+  {
+   "id": "MR01",
+   "part": "runner",
+   "change": "accept a failed isolation check"
+  },
+  {
+   "id": "MR02",
+   "part": "runner",
+   "change": "accept a different commit"
+  },
+  {
+   "id": "MR03",
+   "part": "runner",
+   "change": "accept a failed build in A02"
+  },
+  {
+   "id": "MR04",
+   "part": "runner",
+   "change": "ignore a checker result in A03"
+  },
+  {
+   "id": "MR05",
+   "part": "runner",
+   "change": "ignore missing checker coverage"
+  },
+  {
+   "id": "MR06",
+   "part": "runner",
+   "change": "ignore audit command failures"
+  },
+  {
+   "id": "MR07",
+   "part": "runner",
+   "change": "accept any source-scan hits"
+  },
+  {
+   "id": "MR08",
+   "part": "runner",
+   "change": "keep PASS after a source change"
+  },
+  {
+   "id": "MR09",
+   "part": "runner",
+   "change": "ignore the runner identity in verify"
+  },
+  {
+   "id": "MR10",
+   "part": "runner",
+   "change": "ignore the A01 prerequisite in verify"
+  }
+ ]
+}
