@@ -1,0 +1,54 @@
+test_T01_genuine_baseline (test_r3.Case.test_T01_genuine_baseline) ... FAIL
+test_T02_source_changed_withdraws_all (test_r3.Case.test_T02_source_changed_withdraws_all) ... FAIL
+test_T03_failed_intake_refuses_later_pass (test_r3.Case.test_T03_failed_intake_refuses_later_pass) ... FAIL
+test_T04_exception_charged_to_its_stage (test_r3.Case.test_T04_exception_charged_to_its_stage) ... FAIL
+test_T05_timeout_while_reading_the_pin (test_r3.Case.test_T05_timeout_while_reading_the_pin) ... 
+test_T06_rejection_outlives_a_later_timeout (test_r3.Case.test_T06_rejection_outlives_a_later_timeout) ... FAIL
+test_T07_signal_is_no_rejection (test_r3.Case.test_T07_signal_is_no_rejection) ... FAIL
+test_T08_silent_checker (test_r3.Case.test_T08_silent_checker) ... FAIL
+test_T09_checker_misses_one_module (test_r3.Case.test_T09_checker_misses_one_module) ... FAIL
+test_T10_other_runner_version (test_r3.Case.test_T10_other_runner_version) ... FAIL
+test_T11_consistent_evidence_of_a_failed_run (test_r3.Case.test_T11_consistent_evidence_of_a_failed_run) ... FAIL
+test_T12_source_scan_is_exact (test_r3.Case.test_T12_source_scan_is_exact) ... FAIL
+test_T13_failed_builds (test_r3.Case.test_T13_failed_builds) ... ok
+test_T14_isolation (test_r3.Case.test_T14_isolation) ... ok
+test_T15_other_commit (test_r3.Case.test_T15_other_commit) ... ok
+test_audit_commands_decide (test_r3.Case.test_audit_commands_decide) ... 
+FAIL: test_T01_genuine_baseline (test_r3.Case.test_T01_genuine_baseline)
+AssertionError: Lists differ: ['PASS', 'PASS', 'PASS', 'PENDING', 'PASS', 'PENDING', 'PENDING'] != ['PASS', 'PASS', 'PASS', 'PASS', 'PASS', 'PENDING', 'PENDING']
+FAIL: test_T02_source_changed_withdraws_all (test_r3.Case.test_T02_source_changed_withdraws_all)
+AssertionError: 'PASS' unexpectedly found in dict_values(['FAIL', 'PASS', 'PASS', 'PENDING', 'PASS', 'PENDING', 'PENDING'])
+FAIL: test_T03_failed_intake_refuses_later_pass (test_r3.Case.test_T03_failed_intake_refuses_later_pass)
+ValueError: test evidence mismatch
+AssertionError: "A01|intake" does not match "test evidence mismatch"
+FAIL: test_T04_exception_charged_to_its_stage (test_r3.Case.test_T04_exception_charged_to_its_stage)
+AssertionError: 'PENDING' unexpectedly found in ('PASS', 'PENDING')
+FAIL: test_T05_timeout_while_reading_the_pin (test_r3.Case.test_T05_timeout_while_reading_the_pin) [head]
+AssertionError: 'FAIL' != 'TIMEOUT'
+FAIL: test_T05_timeout_while_reading_the_pin (test_r3.Case.test_T05_timeout_while_reading_the_pin) [clean]
+AssertionError: 'FAIL' != 'TIMEOUT'
+FAIL: test_T05_timeout_while_reading_the_pin (test_r3.Case.test_T05_timeout_while_reading_the_pin) [tree]
+AssertionError: 'FAIL' != 'TIMEOUT'
+FAIL: test_T06_rejection_outlives_a_later_timeout (test_r3.Case.test_T06_rejection_outlives_a_later_timeout)
+AssertionError: 'TIMEOUT' != 'FAIL'
+FAIL: test_T07_signal_is_no_rejection (test_r3.Case.test_T07_signal_is_no_rejection)
+AssertionError: 'FAIL' != 'BLOCKED'
+FAIL: test_T08_silent_checker (test_r3.Case.test_T08_silent_checker)
+AssertionError: 'PASS' == 'PASS'
+FAIL: test_T09_checker_misses_one_module (test_r3.Case.test_T09_checker_misses_one_module)
+AssertionError: 'PASS' == 'PASS'
+FAIL: test_T10_other_runner_version (test_r3.Case.test_T10_other_runner_version)
+ValueError: test evidence mismatch
+AssertionError: "runner" does not match "test evidence mismatch"
+FAIL: test_T11_consistent_evidence_of_a_failed_run (test_r3.Case.test_T11_consistent_evidence_of_a_failed_run)
+AssertionError: 'CONSISTENT' not found in 'Manifest and evidence schema PASS (not authenticated execution or independent acceptance)\n'
+FAIL: test_T12_source_scan_is_exact (test_r3.Case.test_T12_source_scan_is_exact)
+AssertionError: False is not true : no source_scan
+FAIL: test_audit_commands_decide (test_r3.Case.test_audit_commands_decide) (label='inventory', status='BLOCKED')
+AssertionError: 'FAIL' != 'BLOCKED'
+FAIL: test_audit_commands_decide (test_r3.Case.test_audit_commands_decide) (label='upstream-axioms', status='BLOCKED')
+AssertionError: 'FAIL' != 'BLOCKED'
+FAIL: test_audit_commands_decide (test_r3.Case.test_audit_commands_decide) (label='statements', status='BLOCKED')
+AssertionError: 'FAIL' != 'BLOCKED'
+Ran 16 tests in 3.501s
+FAILED (failures=17)

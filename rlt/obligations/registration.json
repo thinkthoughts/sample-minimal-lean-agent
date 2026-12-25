@@ -1,0 +1,40 @@
+{
+ "axioms": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ],
+ "format": "rlt-pi/obligations/1",
+ "id": "rlt-pi-001a-r3-controls",
+ "lean": "4.37.1",
+ "limits": {
+  "build_seconds": 30,
+  "check_seconds": 120
+ },
+ "modules": [
+  {
+   "name": "Defs",
+   "role": "fixed",
+   "sha256": "6133615269c68d0f74e1e7fbf1e1bf69c9a506388f286dfa71fe73b3176008b4"
+  },
+  {
+   "name": "Main",
+   "role": "proof"
+  }
+ ],
+ "obligations": [
+  {
+   "name": "double_eq",
+   "statement_sha256": "e8a118106bbe28339daf5d60f134704fcfbb6d0e2320776dc49aae8a6b65ab9e"
+  },
+  {
+   "name": "rev_len",
+   "statement_sha256": "ba4fd1f3e8f849b045059ae3ff8db3932c89cbfede54ca04182f7517cec37af0"
+  },
+  {
+   "name": "isSmall_spec",
+   "statement_sha256": "0393f1372a6c680446c4ac104b20f92edc47fba84cbd000e17a2ca5252a7ad98"
+  }
+ ],
+ "toolchain_sha256": "f11065c4b5922f486f09f38ad9a4399d65e0cf1a195fe33c400b646966948d33"
+}

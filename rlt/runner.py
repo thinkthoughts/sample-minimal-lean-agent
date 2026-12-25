@@ -14,14 +14,21 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "obligations"))
+import obligations  # noqa: E402  the structural audit shares its record reader
+
 PIN = "642ebb3282f7edf9b2e52e40a557e1824af61006"
-SCHEMA = "rlt-pi-001a-r2"
+SCHEMA = "rlt-pi-001a-r3"
 TREE_COUNT = 14620
 SOURCE_TREE_DIGEST = "254bbce54b5265f622060aedf71dafc76da2f870ec1acae41987d38651fe990c"
 TOOLCHAIN_DIGEST = "08c2184bceded5e4b8403061e5156a48b40af7cd4c1da1b0d01aac5d9a947b5d"
 RELEASE_OBSERVED = "07a633cc8d9151cbc08825ea4cdda50d4b02a2c9cb852c0131b13046f49cad7f"
 INVENTORY_DIGEST = "43fac4b24c4e724caa9daa2dddea8057794e1727ebd503767ffb0f728907e1f3"
 STATEMENTS_DIGEST = "e712e591b87db288d654219e852184e8194342fc4d520c4b9e42e6ade1367d0d"
+# The nine source lines that match `admit` at the baseline: all name the method `AgentSession.admit`.
+SCAN_DIGEST = "985ac38ca22af77ccafb2d17da12fc2d83f7fc282c73888b0a0ce69f381c3f4d"
+KERNEL_ADVISORY = ("Lean 4.31.0 is affected by CVE-2026-72844 and CVE-2026-72711, fixed in 4.32.2. "
+                   "A03 and A04 report what this kernel accepted.")
 FIXTURES = ("rg", "fd", "aws", "python3", "curl", "tar")
 STATUSES = {"PASS", "FAIL", "BLOCKED", "PENDING", "TIMEOUT", "UNSUPPORTED"}
 ALLOW = {"propext", "Classical.choice", "Quot.sound"}
@@ -42,6 +49,9 @@ MODULES = {"LeanAgentProofs." + x for x in (
     "Compaction", "Transcript", "Session", "Truncation", "Providers",
     "ToolCalls", "Bedrock", "SystemSnapshot",
 )}
+
+HERE = Path(__file__).resolve().parent
+PROBES = {"RLTInventory.lean": "Inventory.lean", "RLTStatements.lean": "Statements.lean", "RLTCheck.lean": "obligations/Check.lean"}
 
 def sha(path):
     h = hashlib.sha256()
@@ -123,10 +133,10 @@ def reconcile_axioms(source, upstream, inventory):
 def check_groups(log):
     passes = re.findall(r"(?m)^PASS (.+)$", log)
     failures = re.findall(r"(?m)^FAIL (.+)$", log)
-    summaries = re.findall(r"(?m)^(\d+)/(\d+) test groups passed$", log)
+    summaries = [list(m) for m in re.findall(r"(?m)^(\d+)/(\d+) test groups passed$", log)]
     skips = re.findall(r"(?m)^[ \t]*SKIP(?:\b.*)$", log)
     return {"passed": passes, "failed": failures, "skipped": skips, "summaries": summaries,
-            "ok": passes == list(GROUPS) and not failures and not skips and summaries == [("41", "41")]}
+            "ok": passes == list(GROUPS) and not failures and not skips and summaries == [["41", "41"]]}
 
 def canonical(obj):
     return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode("utf-8")
@@ -146,6 +156,38 @@ def status_for_tests(command_status, log):
     if checked["skipped"]:
         return "BLOCKED"
     return "PASS" if checked["ok"] else "FAIL"
+
+def worst(statuses):
+    """A conclusive failure outlives anything that merely did not finish."""
+    return next((s for s in ("FAIL", "TIMEOUT", "BLOCKED") if s in statuses), "PASS")
+
+def source_scan(src, tree):
+    hits = []
+    for name in tree:
+        if name.endswith(".lean"):
+            for idx, line in enumerate((src/name).read_text().splitlines(), 1):
+                if re.search(r"\b(?:sorry|admit|native_decide|sorryAx|skipKernelTC)\b", line):
+                    hits.append({"path": name, "line": idx, "text": line})
+    return hits
+
+def checked_modules(log, modules):
+    """leanchecker -v names each module. Exit 0 without the full list is no check."""
+    return sorted(re.findall(r"(?m)^replaying (\S+)$", log)) == sorted(modules)
+
+def validate_structure(log, inventory):
+    """Second audit: read from the compiled records, without running them or using their axiom table."""
+    registered = json.loads((HERE/"r3"/"baseline-obligations.json").read_text())["obligations"]
+    facts = obligations.parse_facts(log)
+    if facts["kernel"]["accepted"] is not True or facts["open_terms"] or facts["redeclared"] or facts["axioms"]:
+        raise ValueError("structural audit: declarations refused")
+    if {n: f["statement_sha256"] for n, f in facts["obligations"].items()} != registered:
+        raise ValueError("structural audit: statements differ from the registered identities")
+    for n, f in facts["obligations"].items():
+        if f["kind"] != "theorem" or not set(f["axioms"]) <= ALLOW or sorted(f["axioms"]) != inventory[n]["axioms"]:
+            raise ValueError(f"structural audit: kind or axioms of {n}")
+
+def input_digests():
+    return {n: sha(HERE/n) for n in ("runner.py", *PROBES.values(), "obligations/obligations.py", "r3/baseline-obligations.json")}
 
 def validate_inventory(log, upstream_source, upstream_log, statement_log):
     rows = parse_inventory(log)
@@ -339,14 +381,15 @@ def verify_evidence(out, expected_manifest=None):
             and gates["A06"]==gates["A07"]=="PENDING","invalid gate schema")
     allowed_labels={"clone","checkout","head","clean","tree","isolation","lean-version",
        "build-executable","build-proofs","check-implementation","check-proofs",
-       "inventory","upstream-axioms","statements","fixture-preflight","tests"}
+       "inventory","upstream-axioms","statements","structural","fixture-preflight","tests"}
     commands={}
     for row in record("commands.json"):
         name=row["label"]; status=row["status"]; rc=row["returncode"]
         require(name in allowed_labels and name not in commands and status in {"PASS","FAIL","BLOCKED","TIMEOUT"}
                 and isinstance(row["argv"],list) and bool(row["argv"])
                 and ((status=="PASS" and rc==0) or (status=="FAIL" and isinstance(rc,int) and rc!=0)
-                     or (status in {"BLOCKED","TIMEOUT"} and rc is None)), "invalid command record")
+                     or (status in {"BLOCKED","TIMEOUT"} and rc is None)
+                     or (status=="BLOCKED" and isinstance(rc,int) and ended_by_signal(rc))), "invalid command record")
         commands[name]=row
     metadata={"toolchain-files.sha256","toolchain.json","modules.json","runner-inputs.json",
           "audit-source.lean","upstream-proof-scope.md","source-check.json","binary.json",
@@ -360,6 +403,8 @@ def verify_evidence(out, expected_manifest=None):
             require(n in commands and commands[n]["status"]=="PASS", "missing successful command: "+n)
     def hashes(data, names):
         return set(data)==set(names) and all(isinstance(v,str) and re.fullmatch("[0-9a-f]{64}",v) for v in data.values())
+    require("PASS" not in (gates["A03"],gates["A04"]) or report.get("kernel_advisory")==KERNEL_ADVISORY,"kernel advisory missing")
+    require(gates["A01"]=="PASS" or "PASS" not in gates.values(),"PASS without A01 intake")
     if gates["A01"]=="PASS":
         passed("clone","checkout","head","clean","tree","isolation","lean-version")
         require(log("head").strip()==PIN and not log("clean").strip(),"source checkout mismatch")
@@ -375,7 +420,7 @@ def verify_evidence(out, expected_manifest=None):
         require(toolchain_matches((out/"toolchain-files.sha256").read_text()),"toolchain manifest mismatch")
         tc=record("toolchain.json")
         require(tc["sha256"]==TOOLCHAIN_DIGEST and tc["count"]==TREE_COUNT,"toolchain record mismatch")
-        require(hashes(record("runner-inputs.json"),{"runner.py","Inventory.lean","Statements.lean"}),"runner inputs missing")
+        require(record("runner-inputs.json")==input_digests(),"evidence was made by another runner version")
     if gates["A02"]=="PASS":
         passed("build-executable")
         require(not warning_seen(log("build-executable")) and hashes(record("binary.json"),{"lean-agent"}),"invalid binary/build evidence")
@@ -385,14 +430,18 @@ def verify_evidence(out, expected_manifest=None):
         require(not any(warning_seen(log(n)) for n in ("build-proofs","check-implementation","check-proofs")),"proof warning")
         impl,proof=build_modules(parse_tree(log("tree")))
         require(hashes(record("module-artifacts.json"),impl+proof),"module artifact set mismatch")
+        require(checked_modules(log("check-implementation"),impl) and checked_modules(log("check-proofs"),proof),
+                "checker output does not name every module")
     if gates["A04"]=="PASS":
         require(gates["A03"]=="PASS","audit gate prerequisite missing")
-        passed("inventory","upstream-axioms","statements")
+        passed("inventory","upstream-axioms","statements","structural")
         require(not any(warning_seen(log(n)) for n in ("inventory","upstream-axioms","statements")),"audit warning")
         rows,rec,types=validate_inventory(log("inventory"),(out/"audit-source.lean").read_text(),
                                          log("upstream-axioms"),log("statements"))
         require(record("declarations.json")==rows and record("axiom-reconciliation.json")==rec
-                and record("types.json")==types and record("source-scan.json")==[],"audit artifact mismatch")
+                and record("types.json")==types,"audit artifact mismatch")
+        require(digest_bytes(canonical(record("source-scan.json")))==SCAN_DIGEST,"unreviewed source scan")
+        validate_structure(log("structural"),rows)
     if gates["A05"]=="PASS":
         require(gates["A02"]=="PASS","test gate prerequisite missing")
         passed("fixture-preflight","tests")
@@ -400,6 +449,20 @@ def verify_evidence(out, expected_manifest=None):
         require(status_for_tests("PASS",log("tests"))=="PASS"
                 and check_groups(log("tests"))==record("test-groups.json"),"test evidence mismatch")
     return gates
+
+def audited(source):
+    return re.findall(r"(?m)^#print axioms\s+(\S+)\s*$", source)
+
+def ended_by_signal(code):
+    """Directly, or relayed by the sandbox as 128 plus the signal."""
+    return code < 0 or 128 < code <= 192
+
+def settle(gates, notes):
+    """Nothing rests on a failed intake."""
+    if gates["A01"] != "PASS":
+        for g, s in gates.items():
+            if s == "PASS":
+                gates[g], notes[g] = "BLOCKED", f"withdrawn, A01 is {gates['A01']}: {notes.get(g, '')}"
 
 class Run:
     def __init__(self, out, reviewer, timeout):
@@ -410,6 +473,7 @@ class Run:
         self.reviewer = reviewer
         self.sandbox = []
         self.cwd = None
+        self.stage = "A01"
 
     def mark(self, gate, status, note):
         self.gates[gate] = status
@@ -428,7 +492,7 @@ class Run:
                                    "HOME": "/nonexistent", "LANG": "C.UTF-8",
                                    "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
                 code = p.returncode
-                status = "PASS" if code == 0 else "FAIL"
+                status = "PASS" if code == 0 else "BLOCKED" if ended_by_signal(code) else "FAIL"
             except subprocess.TimeoutExpired:
                 status = "TIMEOUT"
             except OSError as e:
@@ -439,10 +503,11 @@ class Run:
         return status, logfile.read_text(errors="replace")
 
     def finish(self):
+        settle(self.gates, self.notes)
         dump(self.out / "commands.json", self.commands)
         dump(self.out / "report.json", {"schema": SCHEMA, "baseline": PIN, "reviewer_label": self.reviewer,
              "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-             "gates": self.gates, "notes": self.notes,
+             "gates": self.gates, "notes": self.notes, "kernel_advisory": KERNEL_ADVISORY,
              "accepted": False, "disclaimer": "A06 manual correspondence review and A07 separate reviewer acceptance are outstanding. Manifest integrity alone is not verification."})
         seal(self.out)
         print("Manifest SHA-256:", sha(self.out / "manifest.json"))
@@ -473,7 +538,9 @@ def replay(r, source, toolchain):
         clean, diff = r.command("clean", ["git", "status", "--porcelain"])
         ts, raw = r.command("tree", ["git", "ls-tree", "-r", PIN])
         r.cwd = None
-        if status != "PASS" or head.strip() != PIN or clean != "PASS" or diff.strip() or ts != "PASS":
+        if worst((status, clean, ts)) != "PASS":
+            r.mark("A01", worst((status, clean, ts)), "source commands unsuccessful"); return
+        if head.strip() != PIN or diff.strip():
             r.mark("A01", "FAIL", "source pin or clean checkout mismatch"); return
         if digest_bytes(raw.encode()) != SOURCE_TREE_DIGEST: raise ValueError("source tree differs from frozen reference")
         tree = parse_tree(raw)
@@ -485,14 +552,16 @@ def replay(r, source, toolchain):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(regular_inside(intake, rel), dst)
             dst.chmod(0o755 if mode == "100755" else 0o644)
-        probes = {"RLTInventory.lean":"Inventory.lean", "RLTStatements.lean":"Statements.lean"}
-        inputs = {n:sha(Path(__file__).with_name(n)) for n in ("runner.py", *probes.values())}
+        probes = PROBES
+        inputs = input_digests()
         dump(r.out / "runner-inputs.json", inputs)
         for name, original in probes.items():
-            shutil.copyfile(Path(__file__).with_name(original), src/name)
+            shutil.copyfile(HERE/original, src/name)
+        request = {"modules": impl+proof, "obligations": audited((src/"proofs/Axioms.lean").read_text())}
+        dump(src/"RLTRequest.json", request)
         def check():
-            check_source(src, tree, probes)
-            if any(sha(src/n) != inputs[o] for n,o in probes.items()):
+            check_source(src, tree, (*probes, "RLTRequest.json"))
+            if any(sha(src/n) != inputs[o] for n,o in probes.items()) or json.loads((src/"RLTRequest.json").read_text()) != request:
                 raise ValueError("probe changed")
         check()
         if (src/"lean-toolchain").read_text().strip() != "leanprover/lean4:v4.31.0":
@@ -543,6 +612,7 @@ print('isolated readonly source and loopback ready')
             if status != "PASS" or not re.search(r"\bversion 4\.31\.0\b",version):
                 r.mark("A01","FAIL" if status=="PASS" else status,"Lean version mismatch"); return
             r.mark("A01","PASS","registered source, toolchain and isolation preflight")
+            r.stage = "A02"
             status, log = cmd("build-executable",["lake","build"])
             if status=="PASS":
                 try:
@@ -551,6 +621,7 @@ print('isolated readonly source and loopback ready')
                     dump(r.out/"binary.json",{"lean-agent":sha(binary)})
                 except (OSError,ValueError): status="FAIL"
             r.mark("A02",status,"default executable build")
+            r.stage = "A03"
             status, log = cmd("build-proofs",["lake","build","LeanAgentProofs"])
             if status=="PASS" and warning_seen(log): status="FAIL"
             if status=="PASS" and r.gates["A02"]=="PASS":
@@ -560,31 +631,36 @@ print('isolated readonly source and loopback ready')
                     dump(r.out/"module-artifacts.json",artifacts)
                 except (OSError,ValueError): status="FAIL"
                 if status=="PASS":
+                    results=[]
                     for label, mods in (("check-implementation",impl),("check-proofs",proof)):
                         cs, log=cmd(label,["lake","env","leanchecker","-v",*mods])
-                        if cs!="PASS" or warning_seen(log):
-                            status=cs if cs!="PASS" else "FAIL"
+                        if cs=="PASS" and warning_seen(log): cs="FAIL"
+                        if cs=="PASS" and not checked_modules(log,mods): cs="BLOCKED"
+                        results.append(cs)
+                    status=worst(results)
             elif status=="PASS": status="BLOCKED"
             r.mark("A03",status,"proof build and same-kernel direct artifact checks")
+            r.stage = "A04"
             if status=="PASS":
                 results=[cmd(label,["lake","env","lean",path]) for label,path in
                          (("inventory","RLTInventory.lean"),("upstream-axioms","proofs/Axioms.lean"),
                           ("statements","RLTStatements.lean"))]
-                hits=[]
-                for name in tree:
-                    if name.endswith(".lean"):
-                        for idx,line in enumerate((src/name).read_text().splitlines(),1):
-                            if re.search(r"\b(?:sorry|admit|native_decide|sorryAx|skipKernelTC)\b",line):
-                                hits.append({"path":name,"line":idx,"text":line})
+                # Outside `lake env`: this program must not find the project's modules as imports.
+                results.append(cmd("structural",["lean","--run","RLTCheck.lean","/src/.lake/build/lib/lean","RLTRequest.json"]))
+                hits=source_scan(src,tree)
                 dump(r.out/"source-scan.json",hits)
-                if any(s!="PASS" or warning_seen(l) for s,l in results):
-                    r.mark("A04","TIMEOUT" if any(s=="TIMEOUT" for s,l in results) else "FAIL","audit command unsuccessful")
+                reviewed=digest_bytes(canonical(hits))==SCAN_DIGEST
+                outcome=worst([s if s!="PASS" or not warning_seen(l) else "FAIL" for s,l in results])
+                if outcome!="PASS":
+                    r.mark("A04",outcome,"audit command unsuccessful")
                 else:
                     try:
                         rows,rec,types=validate_inventory(results[0][1],(src/"proofs/Axioms.lean").read_text(),results[1][1],results[2][1])
+                        validate_structure(results[3][1],rows)
                         dump(r.out/"declarations.json",rows); dump(r.out/"axiom-reconciliation.json",rec); dump(r.out/"types.json",types)
-                        r.mark("A04","PENDING" if hits else "PASS","exact inventory and statements; textual hits require review")
+                        r.mark("A04","PASS" if reviewed else "PENDING","exact inventory, statements and structural audit; source scan "+("as reviewed" if reviewed else "needs review"))
                     except (ValueError,KeyError) as e: r.mark("A04","FAIL",str(e))
+            r.stage = "A05"
             if r.gates["A02"]=="PASS":
                 fs,log=cmd("fixture-preflight",[str(py),"-c",FIXTURE_PROBE])
                 try:
@@ -618,11 +694,14 @@ def main():
     v = sub.add_parser("verify")
     v.add_argument("out", type=Path)
     v.add_argument("--expected-manifest")
+    v.add_argument("--require-gates", action="store_true", help="exit nonzero unless A01 to A05 are PASS")
     args = parser.parse_args()
     if args.action == "verify":
-        verify_evidence(args.out, args.expected_manifest)
-        print("Manifest and evidence schema PASS (not authenticated execution or independent acceptance)")
-        return 0
+        gates = verify_evidence(args.out, args.expected_manifest)
+        for g, s in sorted(gates.items()):
+            print(g, s)
+        print("Evidence CONSISTENT. This shows neither that the run took place nor independent acceptance.")
+        return 1 if args.require_gates and any(gates[f"A{i:02}"] != "PASS" for i in range(1, 6)) else 0
     if args.timeout <= 0:
         parser.error("timeout must be positive")
     args.out.mkdir(mode=0o700, parents=False, exist_ok=False)
@@ -630,7 +709,8 @@ def main():
     try:
         replay(r, args.source.resolve(), args.toolchain.resolve())
     except Exception as exc:
-        r.mark("A01", "FAIL", f"runner exception: {type(exc).__name__}: {exc}")
+        # ValueError is a refusal by the runner's own checks. Anything else decides nothing.
+        r.mark(r.stage, "FAIL" if isinstance(exc, ValueError) else "BLOCKED", f"runner exception: {type(exc).__name__}: {exc}")
     finally:
         r.finish()
     try:

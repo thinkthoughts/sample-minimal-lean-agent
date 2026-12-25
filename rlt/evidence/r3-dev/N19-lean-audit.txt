@@ -1,0 +1,2 @@
+Lean's audit before: 'double_eq' depends on axioms: [sorryAx]
+Lean's audit after:  'double_eq' does not depend on any axioms

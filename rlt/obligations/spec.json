@@ -1,0 +1,9 @@
+{
+ "id": "rlt-pi-001a-r3-controls",
+ "lean": "4.37.1",
+ "axioms": ["propext", "Classical.choice", "Quot.sound"],
+ "fixed": ["Defs"],
+ "proof": ["Main"],
+ "obligations": ["double_eq", "rev_len", "isSmall_spec"],
+ "limits": {"build_seconds": 30, "check_seconds": 120}
+}
