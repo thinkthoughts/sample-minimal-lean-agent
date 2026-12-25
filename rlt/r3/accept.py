@@ -44,7 +44,7 @@ def main():
     step("clean checkout", not git("status", "--porcelain"))
     missing = [t for t in ("bwrap", "rg", "fd", "aws", "curl", "tar", "git") if not shutil.which(t)]
     step("prerequisites", not missing, "missing: " + ", ".join(missing) if missing else "")
-    # Limits of about 8 GB for both toolchains lie outside this check. It covers the run itself.
+    # The two unpacked toolchains take 6.1 GB more. They are prepared beforehand.
     step("2 GB free", shutil.disk_usage(out).free > 2e9)
     run("tests", py + ["-m", "unittest", "test_runner", "test_r2", "test_r3", "test_obligations"])
     run("mutants", py + ["mutate_r3.py", out / "mutants.jsonl"])
